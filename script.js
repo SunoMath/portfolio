@@ -1,42 +1,34 @@
-// Nav — add .scrolled class on scroll
-const nav = document.getElementById('nav');
-window.addEventListener('scroll', () => {
-    nav.classList.toggle('scrolled', window.scrollY > 40);
-}, { passive: true });
-
-// Mobile menu toggle
-const navToggle = document.getElementById('navToggle');
-const navMenu   = document.getElementById('navMenu');
-
-navToggle.addEventListener('click', () => {
-    const open = navMenu.classList.toggle('open');
-    navToggle.querySelector('i').className = open ? 'fas fa-times' : 'fas fa-bars';
-});
-
-navMenu.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-        navMenu.classList.remove('open');
-        navToggle.querySelector('i').className = 'fas fa-bars';
+const viewer = document.querySelector('#viewer');
+if (viewer?.showModal) {
+    const frame = viewer.querySelector('iframe');
+    document.querySelectorAll('.report-card').forEach(card => {
+        card.setAttribute('aria-haspopup', 'dialog');
+        card.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const title = card.querySelector('h3').textContent;
+            viewer.querySelector('h2').textContent = title;
+            viewer.querySelector('a').href = card.href;
+            frame.title = title;
+            frame.src = card.href;
+            viewer.showModal();
+        });
     });
+    viewer.addEventListener('close', () => frame.removeAttribute('src'));
+}
+
+const toggle = document.querySelector('#toggle');
+function menu(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Close' : 'Menu';
+}
+toggle.addEventListener('click', () => menu(toggle.getAttribute('aria-expanded') !== 'true'));
+document.querySelector('nav').addEventListener('click', e => {
+    if (e.target.closest('a')) menu(false);
 });
-
-// Fade-in on scroll via IntersectionObserver
-const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry, i) => {
-        if (entry.isIntersecting) {
-            const delay = entry.target.dataset.delay || 0;
-            setTimeout(() => entry.target.classList.add('visible'), delay);
-            observer.unobserve(entry.target);
-        }
-    });
-}, { threshold: 0.1 });
-
-const animTargets = document.querySelectorAll(
-    '.cap-card, .work-card, .cert-card, .stat-card, .skills-group, .contact-link'
-);
-
-animTargets.forEach((el, i) => {
-    el.classList.add('fade-up');
-    el.dataset.delay = (i % 4) * 80;
-    observer.observe(el);
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        menu(false);
+        toggle.focus();
+    }
 });
