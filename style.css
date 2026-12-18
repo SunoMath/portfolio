@@ -3,7 +3,7 @@
 .mandate h3 {font-size:17px;color:var(--gold2)}
 .mandate h4 {font:normal clamp(26px,2.5vw,36px)/1.2 var(--display);margin-bottom:14px}
 .mandate p {color:#d4dfeb;max-width:70ch}
-#leadership {border-top:1px solid #bcc7cf}
+#leadership {border-bottom:1px solid #bcc7cf}
 @media(max-width:760px){
     #engagements .mandate {grid-template-columns:1fr;gap:12px}
 }
